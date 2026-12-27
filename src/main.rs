@@ -2,6 +2,7 @@
 
 pub mod app;
 pub mod event;
+pub mod model;
 pub mod ui;
 
 use std::sync::atomic::AtomicU64;
