@@ -31,20 +31,20 @@ struct Model<'a, const N: usize> {
     block: Option<Block<'a>>,
     height: u8,
     width: u8,
-    glyphs: [u8; N],
+    glyphs: [[u8; N]; N],
 }
 
-impl<'a, const N: usize> Index<u8> for Model<'a, N> {
+impl<'a, const N: usize> Index<(u8, u8)> for Model<'a, N> {
     type Output = u8;
 
-    fn index(&self, index: u8) -> &Self::Output {
-        &self.glyphs[index as usize]
+    fn index(&self, (row, col): (u8, u8)) -> &Self::Output {
+        &self.glyphs[row as usize][col as usize]
     }
 }
 
-impl<'a, const N: usize> IndexMut<u8> for Model<'a, N> {
-    fn index_mut(&mut self, index: u8) -> &mut Self::Output {
-        &mut self.glyphs[index as usize]
+impl<'a, const N: usize> IndexMut<(u8, u8)> for Model<'a, N> {
+    fn index_mut(&mut self, (row, col): (u8, u8)) -> &mut Self::Output {
+        &mut self.glyphs[row as usize][col as usize]
     }
 }
 
@@ -54,13 +54,13 @@ impl<'a, const N: usize> Default for Model<'a, N> {
             block: None,
             height: 0,
             width: 0,
-            glyphs: [0; N],
+            glyphs: [[0; N]; N],
         }
     }
 }
 
 impl<'a, const N: usize> Model<'a, N> {
-    fn new(block: Option<Block<'a>>, height: u8, width: u8, glyphs: [u8; N]) -> Self {
+    fn new(block: Option<Block<'a>>, height: u8, width: u8, glyphs: [[u8; N]; N]) -> Self {
         Self {
             block,
             height,
@@ -100,9 +100,7 @@ impl<const N: usize> Model<'_, N> {
         for y_off in 0..self.height {
             for x_off in 0..self.width {
                 let mut s = [0u8; 4];
-                let glyph_index = (y_off * self.width) + x_off;
-                let ch = QUAD_GLYPHS[self.glyphs[glyph_index as usize] as usize];
-                //let ch: char = format!("{glyph_index}").chars().next().unwrap();
+                let ch = QUAD_GLYPHS[self.glyphs[y_off as usize][x_off as usize] as usize];
                 buf[(area.x + x_off as u16, area.y + y_off as u16)]
                     .set_symbol(ch.encode_utf8(&mut s))
                     .set_style(Style::default());
@@ -123,10 +121,10 @@ mod tests {
 
     #[derive(Debug, Default)]
     struct App<'a> {
-        model: Model<'a, 12>,
+        model: Model<'a, 4>,
     }
 
-    fn app(model: Model<12>) -> App {
+    fn app(model: Model<4>) -> App {
         let app = App { model: model };
         app
     }
@@ -150,7 +148,12 @@ mod tests {
 
     #[test]
     fn draw_model() {
-        let model = Model::new(None, 3, 4, [0, 1, 2, 0, 0, 2, 1, 0, 1, 12, 12, 2]);
+        let model = Model::new(
+            None,
+            4,
+            4,
+            [[0, 1, 2, 0], [0, 2, 1, 0], [1, 12, 12, 2], [0, 0, 0, 0]],
+        );
         let mut app = app(model);
         let text = draw(&mut app, 40, 10);
 
