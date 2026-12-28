@@ -1,62 +1,7 @@
-//! the [`Model`] shape for game objects.
-use ratatui::style::Color;
+//! The Assets module containing game objects.
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct Sprite<'a> {
-    model: &'a Model<'a>,
-    pos_x: u16,
-    pos_y: u16,
-}
-
-impl<'a> Sprite<'a> {
-    pub fn new(model: &'a Model<'a>, pos_x: u16, pos_y: u16) -> Sprite<'a> {
-        Sprite {
-            model,
-            pos_x,
-            pos_y,
-        }
-    }
-
-    pub fn coords(&self) -> Vec<(f64, f64)> {
-        self.model.coords(self.pos_y, self.pos_x)
-    }
-}
-
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Model<'a> {
-    height: u8,
-    width: u8,
-    glyph: &'a [(u16, u16, u16, u16)],
-    color: Color,
-}
-
-impl<'a> Model<'a> {
-    pub fn new(height: u8, width: u8, glyph: &'a [(u16, u16, u16, u16)], color: Color) -> Model {
-        Model {
-            height,
-            width,
-            glyph,
-            color,
-        }
-    }
-
-    pub fn coords(&self, x_offset: u16, y_offset: u16) -> Vec<(f64, f64)> {
-        self.glyph
-            .iter()
-            .map(|(cell_x, cell_y, col, row)| {
-                let (x, y) = dot(*cell_x, *cell_y, *col, *row);
-                (x + x_offset as f64, y + y_offset as f64)
-            })
-            .collect()
-    }
-}
-
-fn dot(cell_x: u16, cell_y: u16, col: u16, row: u16) -> (f64, f64) {
-    (
-        f64::from(cell_x * 2 + col) + 0.5,
-        f64::from(cell_y * 4 + row) + 0.5,
-    )
-}
+pub mod glyph;
+pub mod sprite;
 
 #[cfg(test)]
 mod tests {
@@ -67,8 +12,8 @@ mod tests {
     use ratatui::prelude::*;
     use ratatui::widgets::canvas::Points;
 
-    use super::*;
-
+    use crate::assets::glyph::Glyph;
+    use crate::assets::sprite::Sprite;
     use crate::backdrop::Backdrop;
 
     #[derive(Debug, Default)]
@@ -100,7 +45,7 @@ mod tests {
             for sprite in state.sprites.iter() {
                 ctx.draw(&Points {
                     coords: &sprite.coords(),
-                    color: sprite.model.color,
+                    color: sprite.glyph.color,
                 });
             }
         });
@@ -108,11 +53,11 @@ mod tests {
     }
 
     #[test]
-    fn draw_model() {
-        let model = Model {
-            height: 4,
-            width: 4,
-            glyph: &[
+    fn draw_sprites_and_print() {
+        let model = Glyph::new(
+            4,
+            4,
+            &[
                 (0, 0, 0, 0),
                 (0, 0, 0, 1),
                 (0, 0, 0, 2),
@@ -122,8 +67,8 @@ mod tests {
                 (0, 0, 1, 2),
                 (0, 0, 1, 3),
             ],
-            color: Color::LightGreen,
-        };
+            Color::LightGreen,
+        );
         let sprites = vec![
             Sprite::new(&model, 0, 0),
             Sprite::new(&model, 4, 2),

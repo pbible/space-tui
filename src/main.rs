@@ -1,9 +1,9 @@
 //! Space-TUI: a space game built with Ratatui.
 
 pub mod app;
+pub mod assets;
 pub mod backdrop;
 pub mod event;
-pub mod model;
 pub mod ui;
 
 use std::sync::atomic::AtomicU64;
