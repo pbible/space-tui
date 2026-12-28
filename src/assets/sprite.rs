@@ -6,6 +6,8 @@ use ratatui::widgets::canvas::{Painter, Shape};
 
 pub trait Gamified: Shape {
     fn set_color(&mut self, color: Color);
+    fn get_position(&mut self) -> (u16, u16);
+    fn move_relative(&mut self, x: u16, y: u16);
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -34,6 +36,15 @@ impl<'a> Sprite<'a> {
 impl<'a> Gamified for Sprite<'a> {
     fn set_color(&mut self, color: Color) {
         self.color = Some(color);
+    }
+
+    fn get_position(&mut self) -> (u16, u16) {
+        (self.pos_x, self.pos_y)
+    }
+
+    fn move_relative(&mut self, x: u16, y: u16) {
+        self.pos_x = x;
+        self.pos_y = y;
     }
 }
 

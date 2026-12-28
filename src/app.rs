@@ -51,6 +51,10 @@ impl App {
                 Color::Red
             };
             sprite.set_color(color);
+
+            let (x, y) = sprite.get_position();
+
+            sprite.move_relative(x + 1, y + 1);
         }
     }
 }
