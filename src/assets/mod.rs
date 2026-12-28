@@ -10,7 +10,6 @@ mod tests {
     use ratatui::Terminal;
     use ratatui::backend::TestBackend;
     use ratatui::prelude::*;
-    use ratatui::widgets::canvas::Points;
 
     use crate::assets::glyph::Glyph;
     use crate::assets::sprite::Sprite;
@@ -43,10 +42,7 @@ mod tests {
         let backdrop = Backdrop::new(area);
         let canvas = backdrop.canvas(|ctx| {
             for sprite in state.sprites.iter() {
-                ctx.draw(&Points {
-                    coords: &sprite.coords(),
-                    color: sprite.glyph.color,
-                });
+                ctx.draw(sprite);
             }
         });
         frame.render_widget(canvas, area);
