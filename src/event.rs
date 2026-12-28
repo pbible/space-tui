@@ -7,7 +7,7 @@ use std::time::Duration;
 use ratatui::crossterm::event::{self, Event as TermEvent, KeyEvent, KeyEventKind};
 
 /// How often the input thread wakes up when nothing happens.
-pub const TICK: Duration = Duration::from_millis(1000);
+pub const TICK: Duration = Duration::from_millis(250);
 
 /// Everything the main loop can receive.
 pub enum Event {
