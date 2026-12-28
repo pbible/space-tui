@@ -1,6 +1,7 @@
 //! Space-TUI: a space game built with Ratatui.
 
 pub mod app;
+pub mod backdrop;
 pub mod event;
 pub mod model;
 pub mod ui;
