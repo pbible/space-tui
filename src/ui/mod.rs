@@ -29,7 +29,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
 
 fn render_canvas(frame: &mut Frame, app: &mut App) {
     let area = frame.area();
-    let block = Block::bordered().title("Space-TUI (CTRL+Q to quit)");
+    let block = Block::bordered().title(format!("Space-TUI (CTRL+Q to quit)[{}]", app.ticks));
     let backdrop = Backdrop::new(area);
     let canvas = backdrop
         .canvas(|ctx| {
@@ -52,6 +52,7 @@ mod tests {
 
     use super::*;
     use crate::assets::glyph::Glyph;
+    use crate::assets::sprite::{Gamified, Sprite};
 
     fn app() -> App {
         let interval_ms = Arc::new(AtomicU64::new(1_000));
@@ -70,7 +71,7 @@ mod tests {
             ],
             Color::LightGreen,
         )));
-        let sprites: Vec<Box<dyn Shape + '_>> = vec![
+        let sprites: Vec<Box<dyn Gamified + '_>> = vec![
             Box::new(Sprite::new(&glyph, 0, 0)),
             Box::new(Sprite::new(&glyph, 4, 2)),
             Box::new(Sprite::new(&glyph, 8, 4)),

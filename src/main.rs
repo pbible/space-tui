@@ -13,6 +13,7 @@ use color_eyre::Result;
 use ratatui::DefaultTerminal;
 
 use crate::app::App;
+use crate::assets::sprite::Gamified;
 
 fn main() -> Result<()> {
     color_eyre::install()?;
@@ -51,7 +52,7 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
         ],
         Color::LightGreen,
     )));
-    let sprites: Vec<Box<dyn Shape + '_>> = vec![
+    let sprites: Vec<Box<dyn Gamified + '_>> = vec![
         Box::new(Sprite::new(&glyph, 0, 0)),
         Box::new(Sprite::new(&glyph, 4, 2)),
         Box::new(Sprite::new(&glyph, 8, 4)),

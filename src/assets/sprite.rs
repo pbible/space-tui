@@ -1,13 +1,19 @@
 //! A sprite stores game object information.
 
 use crate::assets::glyph::Glyph;
+use ratatui::prelude::Color;
 use ratatui::widgets::canvas::{Painter, Shape};
+
+pub trait Gamified: Shape {
+    fn set_color(&mut self, color: Color);
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sprite<'a> {
     glyph: &'a Glyph<'a>,
     pos_x: u16,
     pos_y: u16,
+    color: Option<Color>,
 }
 
 impl<'a> Sprite<'a> {
@@ -16,6 +22,7 @@ impl<'a> Sprite<'a> {
             glyph,
             pos_x,
             pos_y,
+            color: None,
         }
     }
 
@@ -24,11 +31,18 @@ impl<'a> Sprite<'a> {
     }
 }
 
+impl<'a> Gamified for Sprite<'a> {
+    fn set_color(&mut self, color: Color) {
+        self.color = Some(color);
+    }
+}
+
 impl Shape for Sprite<'_> {
     fn draw(&self, painter: &mut Painter) {
         for (x, y) in self.coords() {
             if let Some((x, y)) = painter.get_point(x, y) {
-                painter.paint(x, y, self.glyph.color);
+                let color = self.color.unwrap_or(self.glyph.color);
+                painter.paint(x, y, color);
             }
         }
     }
