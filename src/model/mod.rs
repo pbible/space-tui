@@ -1,6 +1,27 @@
 //! the [`Model`] shape for game objects.
 use ratatui::style::Color;
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct Sprite<'a> {
+    model: &'a Model<'a>,
+    pos_x: u16,
+    pos_y: u16,
+}
+
+impl<'a> Sprite<'a> {
+    pub fn new(model: &'a Model<'a>, pos_x: u16, pos_y: u16) -> Sprite<'a> {
+        Sprite {
+            model,
+            pos_x,
+            pos_y,
+        }
+    }
+
+    pub fn coords(&self) -> Vec<(f64, f64)> {
+        self.model.coords(self.pos_y, self.pos_x)
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Model<'a> {
     height: u8,
@@ -19,12 +40,12 @@ impl<'a> Model<'a> {
         }
     }
 
-    pub fn coords(&self, x_offset: f64, y_offset: f64) -> Vec<(f64, f64)> {
+    pub fn coords(&self, x_offset: u16, y_offset: u16) -> Vec<(f64, f64)> {
         self.glyph
             .iter()
             .map(|(cell_x, cell_y, col, row)| {
                 let (x, y) = dot(*cell_x, *cell_y, *col, *row);
-                (x + x_offset, y + y_offset)
+                (x + x_offset as f64, y + y_offset as f64)
             })
             .collect()
     }
@@ -52,11 +73,11 @@ mod tests {
 
     #[derive(Debug, Default)]
     struct App<'a> {
-        model: Model<'a>,
+        sprites: Vec<Sprite<'a>>,
     }
 
-    fn app(model: Model) -> App {
-        let app = App { model: model };
+    fn app<'a>(sprites: Vec<Sprite<'a>>) -> App<'a> {
+        let app = App { sprites: sprites };
         app
     }
 
@@ -76,10 +97,12 @@ mod tests {
         let area = frame.area();
         let backdrop = Backdrop::new(area);
         let canvas = backdrop.canvas(|ctx| {
-            ctx.draw(&Points {
-                coords: &state.model.coords(0.0, 0.0),
-                color: state.model.color,
-            });
+            for sprite in state.sprites.iter() {
+                ctx.draw(&Points {
+                    coords: &sprite.coords(),
+                    color: sprite.model.color,
+                });
+            }
         });
         frame.render_widget(canvas, area);
     }
@@ -101,7 +124,12 @@ mod tests {
             ],
             color: Color::LightGreen,
         };
-        let mut app = app(model);
+        let sprites = vec![
+            Sprite::new(&model, 0, 0),
+            Sprite::new(&model, 4, 2),
+            Sprite::new(&model, 8, 4),
+        ];
+        let mut app = app(sprites);
         let text = draw(&mut app, 40, 10);
 
         println!("{text}");
