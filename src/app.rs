@@ -3,20 +3,23 @@
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-
+use crate::assets::sprite::Sprite;
 use crate::event::Event;
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::widgets::canvas::Shape;
 
 pub struct App {
     pub should_quit: bool,
     pub interval_ms: Arc<AtomicU64>,
+    pub sprites: Vec<Box<dyn Shape>>,
 }
 
 impl App {
-    pub fn new(interval_ms: Arc<AtomicU64>) -> Self {
+    pub fn new(interval_ms: Arc<AtomicU64>, sprites: Vec<Box<dyn Shape>>) -> Self {
         Self {
             should_quit: false,
             interval_ms,
+            sprites,
         }
     }
 

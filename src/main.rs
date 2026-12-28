@@ -2,9 +2,9 @@
 
 pub mod app;
 pub mod assets;
-pub mod backdrop;
 pub mod event;
 pub mod ui;
+pub mod utils;
 
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, mpsc};
@@ -32,7 +32,32 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
 
     event::spawn_input(input_tx);
 
-    let mut app = App::new(interval_ms);
+    use crate::assets::glyph::Glyph;
+    use crate::assets::sprite::Sprite;
+    use ratatui::prelude::Color;
+    use ratatui::widgets::canvas::Shape;
+    let glyph: &'static Glyph<'static> = Box::leak(Box::new(Glyph::new(
+        4,
+        4,
+        &[
+            (0, 0, 0, 0),
+            (0, 0, 0, 1),
+            (0, 0, 0, 2),
+            (0, 0, 0, 3),
+            (0, 0, 1, 0),
+            (0, 0, 1, 1),
+            (0, 0, 1, 2),
+            (0, 0, 1, 3),
+        ],
+        Color::LightGreen,
+    )));
+    let sprites: Vec<Box<dyn Shape + '_>> = vec![
+        Box::new(Sprite::new(&glyph, 0, 0)),
+        Box::new(Sprite::new(&glyph, 4, 2)),
+        Box::new(Sprite::new(&glyph, 8, 4)),
+    ];
+
+    let mut app = App::new(interval_ms, sprites);
 
     while !app.should_quit {
         terminal.draw(|frame| ui::render(frame, &mut app))?;

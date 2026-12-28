@@ -13,7 +13,7 @@ mod tests {
 
     use crate::assets::glyph::Glyph;
     use crate::assets::sprite::Sprite;
-    use crate::backdrop::Backdrop;
+    use crate::utils::backdrop::Backdrop;
 
     #[derive(Debug, Default)]
     struct App<'a> {

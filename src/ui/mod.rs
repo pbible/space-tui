@@ -3,9 +3,11 @@
 //! rendering a table.)
 
 use ratatui::prelude::*;
-use ratatui::widgets::Paragraph;
+use ratatui::widgets::{Block, Paragraph};
 //
 use crate::app::App;
+use crate::utils::backdrop::Backdrop;
+use crate::utils::dynshape::DynShape;
 
 /// Smallest terminal layout permitted.
 pub const MIN_WIDTH: u16 = 80;
@@ -22,10 +24,21 @@ pub fn render(frame: &mut Frame, app: &mut App) {
         return;
     }
 
-    frame.render_widget(
-        Paragraph::new("Space-TUI (CTRL+Q to quit)").alignment(Alignment::Center),
-        area,
-    );
+    render_canvas(frame, app);
+}
+
+fn render_canvas(frame: &mut Frame, app: &mut App) {
+    let area = frame.area();
+    let block = Block::bordered().title("Space-TUI (CTRL+Q to quit)");
+    let backdrop = Backdrop::new(area);
+    let canvas = backdrop
+        .canvas(|ctx| {
+            for sprite in app.sprites.iter() {
+                ctx.draw(&DynShape(sprite.as_ref()));
+            }
+        })
+        .block(block);
+    frame.render_widget(canvas, area);
 }
 
 #[cfg(test)]
@@ -35,11 +48,34 @@ mod tests {
 
     use ratatui::Terminal;
     use ratatui::backend::TestBackend;
+    use ratatui::widgets::canvas::Shape;
 
     use super::*;
+    use crate::assets::glyph::Glyph;
 
     fn app() -> App {
-        let mut app = App::new(Arc::new(AtomicU64::new(1_000)));
+        let interval_ms = Arc::new(AtomicU64::new(1_000));
+        let glyph: &'static Glyph<'static> = Box::leak(Box::new(Glyph::new(
+            4,
+            4,
+            &[
+                (0, 0, 0, 0),
+                (0, 0, 0, 1),
+                (0, 0, 0, 2),
+                (0, 0, 0, 3),
+                (0, 0, 1, 0),
+                (0, 0, 1, 1),
+                (0, 0, 1, 2),
+                (0, 0, 1, 3),
+            ],
+            Color::LightGreen,
+        )));
+        let sprites: Vec<Box<dyn Shape + '_>> = vec![
+            Box::new(Sprite::new(&glyph, 0, 0)),
+            Box::new(Sprite::new(&glyph, 4, 2)),
+            Box::new(Sprite::new(&glyph, 8, 4)),
+        ];
+        let app = App::new(interval_ms, sprites);
         //app.handle_event(Event::Key('q'));
         app
     }
@@ -58,7 +94,7 @@ mod tests {
     }
 
     #[test]
-    fn overview_shows_header_and_panels() {
+    fn overview_shows_header() {
         let mut app = app();
         let text = draw(&mut app, 100, 30);
         for expected in ["Space-TUI"] {
