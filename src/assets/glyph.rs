@@ -34,9 +34,9 @@ impl Glyph {
             .map(|(i, _)| {
                 let (x, y) = dot(
                     (i as u16 / 2) % self.width as u16,
-                    i as u16 / (self.width * (self.height * 8)) as u16,
+                    i as u16 / (self.width * 8) as u16,
                     i as u16 % 2,
-                    (i as u16 / (self.width * 2) as u16) % 8,
+                    (i as u16 / (self.width * 2) as u16) % 4,
                 );
                 (x + x_offset as f64, y + y_offset as f64)
             })
