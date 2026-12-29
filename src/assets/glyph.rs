@@ -33,7 +33,7 @@ impl Glyph {
             .filter(|(_, v)| **v > 0)
             .map(|(i, _)| {
                 let (x, y) = dot(
-                    (i as u16 / self.width as u16) % 2,
+                    (i as u16 / 2) % self.width as u16,
                     i as u16 / ((self.width as u16 * 2) * 8),
                     i as u16 % 2,
                     (i as u16 / (self.width * 2) as u16) % 8,

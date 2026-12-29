@@ -37,31 +37,31 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     use crate::assets::sprite::Sprite;
     use ratatui::prelude::Color;
     let glyph: &'static Glyph = Box::leak(Box::new(Glyph::new(
-        2,
+        4,
         2,
         vec![
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
-            vec![1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
+            vec![1, 1, 1, 1, 1, 1, 1, 1],
         ],
     )));
     let sprites: Vec<Box<dyn Gamified + '_>> = vec![
         Box::new(Sprite::new(glyph.clone(), 0, 0, Color::LightGreen)),
-        //Box::new(Sprite::new(glyph.clone(), 4, 2, Color::LightGreen)),
-        //Box::new(Sprite::new(glyph.clone(), 8, 4, Color::LightGreen)),
+        Box::new(Sprite::new(glyph.clone(), 8, 8, Color::LightGreen)),
+        Box::new(Sprite::new(glyph.clone(), 16, 16, Color::LightGreen)),
     ];
 
     let mut app = App::new(interval_ms, sprites);
