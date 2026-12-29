@@ -34,7 +34,7 @@ impl Glyph {
             .map(|(i, _)| {
                 let (x, y) = dot(
                     (i as u16 / 2) % self.width as u16,
-                    i as u16 / ((self.width as u16 * 2) * 8),
+                    i as u16 / (self.width * (self.height * 8)) as u16,
                     i as u16 % 2,
                     (i as u16 / (self.width * 2) as u16) % 8,
                 );
@@ -59,17 +59,17 @@ mod tests {
     fn coords_returns_correct_count() {
         let data: Vec<Vec<u8>> = vec![
             vec![1, 0, 0, 1],
-            vec![0, 1, 1, 0],
-            vec![0, 1, 1, 0],
             vec![1, 0, 0, 1],
             vec![1, 0, 0, 1],
-            vec![0, 1, 1, 0],
-            vec![0, 1, 1, 0],
+            vec![1, 0, 0, 1],
+            vec![1, 0, 0, 1],
+            vec![1, 0, 0, 1],
+            vec![1, 0, 0, 1],
             vec![1, 0, 0, 1],
         ];
         dbg!(data.clone());
 
-        let glpyh = Glyph::new(4, 8, data);
+        let glpyh = Glyph::new(2, 1, data);
         let coords = glpyh.coords(0, 0);
 
         assert_eq!(16, coords.len());
