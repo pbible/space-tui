@@ -17,7 +17,13 @@ impl<'a> IntoIterator for &'a Glyph {
 }
 
 impl Glyph {
-    pub fn new(width: u8, height: u8, data: Vec<Vec<u8>>) -> Glyph {
+    pub fn new(data: Vec<Vec<u8>>) -> Glyph {
+        assert!(!data.is_empty());
+        let outer = data.iter().len(); // 24
+        let height = outer as u8 / 4; // 24 / 4 = 6
+        let total = data.iter().flatten().map(|v| v).count(); // 384
+        let width = (total / outer / 2) as u8;
+
         Glyph {
             width,
             height,
@@ -69,7 +75,7 @@ mod tests {
         ];
         dbg!(data.clone());
 
-        let glpyh = Glyph::new(2, 1, data);
+        let glpyh = Glyph::new(data);
         let coords = glpyh.coords(0, 0);
 
         assert_eq!(16, coords.len());
