@@ -105,12 +105,11 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
             (3, 1, 1, 2),
             (3, 1, 1, 3),
         ],
-        Color::LightGreen,
     )));
     let sprites: Vec<Box<dyn Gamified + '_>> = vec![
-        Box::new(Sprite::new(&glyph, 0, 0)),
-        Box::new(Sprite::new(&glyph, 12, 6)),
-        Box::new(Sprite::new(&glyph, 24, 12)),
+        Box::new(Sprite::new(&glyph, 0, 0, Color::LightGreen)),
+        Box::new(Sprite::new(&glyph, 12, 6, Color::LightGreen)),
+        Box::new(Sprite::new(&glyph, 24, 12, Color::LightGreen)),
     ];
 
     let mut app = App::new(interval_ms, sprites);

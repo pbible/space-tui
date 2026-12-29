@@ -1,22 +1,18 @@
-//! A glyph stores that layout information.
-
-use ratatui::style::Color;
+//! A glyph describes how an entity is drawn on the screen.
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Glyph<'a> {
     height: u8,
     width: u8,
     data: &'a [(u16, u16, u16, u16)],
-    pub color: Color,
 }
 
 impl<'a> Glyph<'a> {
-    pub fn new(height: u8, width: u8, data: &'a [(u16, u16, u16, u16)], color: Color) -> Glyph {
+    pub fn new(height: u8, width: u8, data: &'a [(u16, u16, u16, u16)]) -> Glyph {
         Glyph {
             height,
             width,
             data,
-            color,
         }
     }
 

@@ -63,12 +63,11 @@ mod tests {
                 (0, 0, 1, 2),
                 (0, 0, 1, 3),
             ],
-            Color::LightGreen,
         );
         let sprites = vec![
-            Sprite::new(&model, 0, 0),
-            Sprite::new(&model, 4, 2),
-            Sprite::new(&model, 8, 4),
+            Sprite::new(&model, 0, 0, Color::LightGreen),
+            Sprite::new(&model, 4, 2, Color::LightGreen),
+            Sprite::new(&model, 8, 4, Color::LightGreen),
         ];
         let mut app = app(sprites);
         let text = draw(&mut app, 40, 10);

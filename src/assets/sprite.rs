@@ -1,4 +1,4 @@
-//! A sprite stores game object information.
+//! A sprite stores and maintains all attributes of an entity.
 
 use crate::assets::glyph::Glyph;
 use ratatui::prelude::Color;
@@ -15,16 +15,16 @@ pub struct Sprite<'a> {
     glyph: &'a Glyph<'a>,
     pos_x: u16,
     pos_y: u16,
-    color: Option<Color>,
+    color: Color,
 }
 
 impl<'a> Sprite<'a> {
-    pub fn new(glyph: &'a Glyph<'a>, pos_x: u16, pos_y: u16) -> Sprite<'a> {
+    pub fn new(glyph: &'a Glyph<'a>, pos_x: u16, pos_y: u16, color: Color) -> Sprite<'a> {
         Sprite {
             glyph,
             pos_x,
             pos_y,
-            color: None,
+            color: color,
         }
     }
 
@@ -35,7 +35,7 @@ impl<'a> Sprite<'a> {
 
 impl<'a> Gamified for Sprite<'a> {
     fn set_color(&mut self, color: Color) {
-        self.color = Some(color);
+        self.color = color;
     }
 
     fn get_position(&mut self) -> (u16, u16) {
@@ -52,8 +52,7 @@ impl Shape for Sprite<'_> {
     fn draw(&self, painter: &mut Painter) {
         for (x, y) in self.coords() {
             if let Some((x, y)) = painter.get_point(x, y) {
-                let color = self.color.unwrap_or(self.glyph.color);
-                painter.paint(x, y, color);
+                painter.paint(x, y, self.color);
             }
         }
     }
