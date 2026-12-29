@@ -56,25 +56,24 @@ mod tests {
 
     fn app() -> App {
         let interval_ms = Arc::new(AtomicU64::new(1_000));
-        let glyph: &'static Glyph<'static> = Box::leak(Box::new(Glyph::new(
+        let glyph: &'static Glyph = Box::leak(Box::new(Glyph::new(
             4,
-            4,
-            &[
-                (0, 0, 0, 0),
-                (0, 0, 0, 1),
-                (0, 0, 0, 2),
-                (0, 0, 0, 3),
-                (0, 0, 1, 0),
-                (0, 0, 1, 1),
-                (0, 0, 1, 2),
-                (0, 0, 1, 3),
+            8,
+            vec![
+                vec![1, 0, 0, 1],
+                vec![0, 1, 1, 0],
+                vec![0, 1, 1, 0],
+                vec![1, 0, 0, 1],
+                vec![1, 0, 0, 1],
+                vec![0, 1, 1, 0],
+                vec![0, 1, 1, 0],
+                vec![1, 0, 0, 1],
             ],
-            Color::LightGreen,
         )));
         let sprites: Vec<Box<dyn Gamified + '_>> = vec![
-            Box::new(Sprite::new(&glyph, 0, 0)),
-            Box::new(Sprite::new(&glyph, 4, 2)),
-            Box::new(Sprite::new(&glyph, 8, 4)),
+            Box::new(Sprite::new(glyph.clone(), 0, 0, Color::LightGreen)),
+            Box::new(Sprite::new(glyph.clone(), 4, 2, Color::LightGreen)),
+            Box::new(Sprite::new(glyph.clone(), 8, 4, Color::LightGreen)),
         ];
         let app = App::new(interval_ms, sprites);
         //app.handle_event(Event::Key('q'));

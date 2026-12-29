@@ -11,15 +11,15 @@ pub trait Gamified: Shape {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Sprite<'a> {
-    glyph: &'a Glyph<'a>,
+pub struct Sprite {
+    glyph: Glyph,
     pos_x: u16,
     pos_y: u16,
     color: Color,
 }
 
-impl<'a> Sprite<'a> {
-    pub fn new(glyph: &'a Glyph<'a>, pos_x: u16, pos_y: u16, color: Color) -> Sprite<'a> {
+impl Sprite {
+    pub fn new(glyph: Glyph, pos_x: u16, pos_y: u16, color: Color) -> Sprite {
         Sprite {
             glyph,
             pos_x,
@@ -33,7 +33,7 @@ impl<'a> Sprite<'a> {
     }
 }
 
-impl<'a> Gamified for Sprite<'a> {
+impl Gamified for Sprite {
     fn set_color(&mut self, color: Color) {
         self.color = color;
     }
@@ -48,7 +48,7 @@ impl<'a> Gamified for Sprite<'a> {
     }
 }
 
-impl Shape for Sprite<'_> {
+impl Shape for Sprite {
     fn draw(&self, painter: &mut Painter) {
         for (x, y) in self.coords() {
             if let Some((x, y)) = painter.get_point(x, y) {
