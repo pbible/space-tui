@@ -12,16 +12,16 @@ pub trait Gamified: Shape {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Sprite {
-    glyph: Glyph,
+pub struct Sprite<'a> {
+    glyph: &'a Glyph,
     pos_x: u16,
     pos_y: u16,
     color: Color,
     frame: u8,
 }
 
-impl Sprite {
-    pub fn new(glyph: Glyph, pos_x: u16, pos_y: u16, color: Color) -> Sprite {
+impl<'a> Sprite<'a> {
+    pub fn new(glyph: &'a Glyph, pos_x: u16, pos_y: u16, color: Color) -> Sprite<'a> {
         Sprite {
             glyph,
             pos_x,
@@ -32,11 +32,11 @@ impl Sprite {
     }
 
     pub fn coords(&self) -> Vec<(f64, f64)> {
-        self.glyph.coords(self.pos_y, self.pos_x)
+        self.glyph.coords(self.frame, self.pos_y, self.pos_x)
     }
 }
 
-impl Gamified for Sprite {
+impl<'a> Gamified for Sprite<'a> {
     fn set_color(&mut self, color: Color) {
         self.color = color;
     }
@@ -61,11 +61,10 @@ impl Gamified for Sprite {
         } else {
             self.frame += 1;
         }
-        self.glyph.set_frame(self.frame);
     }
 }
 
-impl Shape for Sprite {
+impl<'a> Shape for Sprite<'a> {
     fn draw(&self, painter: &mut Painter) {
         for (x, y) in self.coords() {
             if let Some((x, y)) = painter.get_point(x, y) {

@@ -12,7 +12,6 @@ pub struct Glyph {
     width: u8,
     height: u8,
     frames: Vec<Vec<(f64, f64)>>,
-    frame: u8,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -52,7 +51,6 @@ impl Glyph {
             width,
             height,
             frames: animation_frames,
-            frame: 0,
         })
     }
 
@@ -81,15 +79,9 @@ impl Glyph {
         self.frames.iter().count() as u8
     }
 
-    pub fn set_frame(&mut self, frame: u8) {
-        if frame < self.frames.iter().count() as u8 {
-            self.frame = frame;
-        }
-    }
-
-    pub fn coords(&self, x_offset: u16, y_offset: u16) -> Vec<(f64, f64)> {
+    pub fn coords(&self, frame: u8, x_offset: u16, y_offset: u16) -> Vec<(f64, f64)> {
         assert!(!self.frames.is_empty(), "frames cannot be empty here");
-        let Some(frame) = self.frames.get(self.frame as usize) else {
+        let Some(frame) = self.frames.get(frame as usize) else {
             panic!("could not retrieve frame for glyph");
         };
         frame
@@ -171,13 +163,11 @@ mod tests {
             ],
         ];
 
-        let mut glpyh = Glyph::new(2, 1, data)?;
+        let glpyh = Glyph::new(2, 1, data)?;
 
-        assert_eq!(2, glpyh.coords(0, 0).len(), "data,1 failed");
-        glpyh.set_frame(1);
-        assert_eq!(4, glpyh.coords(0, 0).len(), "data,2 failed");
-        glpyh.set_frame(2);
-        assert_eq!(6, glpyh.coords(0, 0).len(), "data,3 failed");
+        assert_eq!(2, glpyh.coords(0, 0, 0).len(), "data,1 failed");
+        assert_eq!(4, glpyh.coords(1, 0, 0).len(), "data,2 failed");
+        assert_eq!(6, glpyh.coords(2, 0, 0).len(), "data,3 failed");
 
         Ok(())
     }
