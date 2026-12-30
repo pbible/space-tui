@@ -60,8 +60,10 @@ impl Glyph {
             "/home/pbible/Projects/space-tui/target/debug/build/models/{}.toml",
             model_name
         );
-        //let path2 = model_path(filename.as_str())?;
-        //println!("path2: {:?}", path2);
+        // println!("model_name: {:?}", model_name);
+        // let path = model_path(format!("{}.toml", model_name).as_str())?;
+        // println!("path: {:?}", path);
+        // assert!(fs::exists(path.clone())?);
 
         let path = PathBuf::from_str(filename.as_str())?;
         //println!("path: {:?}", path);
@@ -114,6 +116,11 @@ mod tests {
 
     #[test]
     fn load_from_returns_valid() -> Result<()> {
+        let filename = "invader_1.toml";
+        println!("filename: {:?}", filename);
+        let path = model_path(filename)?;
+        println!("path: {:?}", path);
+
         let _ = Glyph::load_from("invader_1");
         Ok(())
     }

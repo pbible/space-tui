@@ -16,11 +16,11 @@ mod tests {
     use crate::utils::backdrop::Backdrop;
 
     #[derive(Debug, Default)]
-    struct App {
-        sprites: Vec<Sprite>,
+    struct App<'a> {
+        sprites: Vec<Sprite<'a>>,
     }
 
-    fn app(sprites: Vec<Sprite>) -> App {
+    fn app(sprites: Vec<Sprite<'_>>) -> App<'_> {
         let app = App { sprites: sprites };
         app
     }
