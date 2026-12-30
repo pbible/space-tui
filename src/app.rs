@@ -1,8 +1,8 @@
 //! Application state and the 'update' half of the event loop.
 
+use std::collections::HashMap;
+
 use color_eyre::Result;
-use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
 
 use crate::assets::glyph::Glyph;
 use crate::assets::sprite::Gamified;
@@ -13,44 +13,15 @@ use ratatui::prelude::Color;
 
 pub struct App {
     pub should_quit: bool,
-    pub interval_ms: Arc<AtomicU64>,
     pub sprites: Vec<Box<dyn Gamified>>,
     pub ticks: u64,
 }
 
 impl App {
-    pub fn new(interval_ms: Arc<AtomicU64>) -> Result<Self> {
-        let glyph_1: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_1")?));
-        let glyph_2: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_2")?));
-        let glyph_3: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_3")?));
-        let glyph_4: &'static Glyph = Box::leak(Box::new(Glyph::load_from("saucer")?));
-        let glyph_5: &'static Glyph = Box::leak(Box::new(Glyph::load_from("player")?));
-        let glyph_6: &'static Glyph = Box::leak(Box::new(Glyph::load_from("shield")?));
-        let sprites: Vec<Box<dyn Gamified + '_>> = vec![
-            Box::new(Sprite::new(&glyph_1, 0, 0, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_2, 0, 20, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_3, 0, 40, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_4, 0, 60, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_5, 0, 80, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_6, 0, 100, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_1, 20, 0, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_2, 20, 20, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_3, 20, 40, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_4, 20, 60, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_5, 20, 80, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_6, 20, 100, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_1, 40, 0, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_2, 40, 20, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_3, 40, 40, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_4, 40, 60, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_5, 40, 80, Color::LightGreen)),
-            Box::new(Sprite::new(&glyph_6, 40, 100, Color::LightGreen)),
-        ];
-
+    pub fn new() -> Result<Self> {
         Ok(Self {
             should_quit: false,
-            interval_ms,
-            sprites,
+            sprites: generate_sprites()?,
             ticks: 0,
         })
     }
@@ -88,6 +59,50 @@ impl App {
             sprite.move_relative(x + 1, y + 1);
         }
     }
+}
+
+fn generate_sprites() -> Result<Vec<Box<dyn Gamified>>> {
+    let hashmap = load_glyphs()?;
+    let sprites: Vec<Box<dyn Gamified + '_>> = vec![
+        generate_sprite(&hashmap, "invader_1", 0, 0, Color::Cyan)?,
+        generate_sprite(&hashmap, "invader_2", 0, 20, Color::Cyan)?,
+        generate_sprite(&hashmap, "invader_3", 0, 40, Color::Cyan)?,
+        generate_sprite(&hashmap, "saucer", 0, 60, Color::Cyan)?,
+        generate_sprite(&hashmap, "shield", 0, 80, Color::Cyan)?,
+        generate_sprite(&hashmap, "player", 0, 100, Color::Cyan)?,
+    ];
+    Ok(sprites)
+}
+
+fn generate_sprite<'a>(
+    hashmap: &HashMap<&'static str, &'static Glyph>,
+    model_name: &str,
+    pos_x: u16,
+    pos_y: u16,
+    color: Color,
+) -> Result<Box<dyn Gamified>> {
+    Ok(Box::new(Sprite::new(
+        hashmap.get(model_name).unwrap(),
+        pos_x,
+        pos_y,
+        color,
+    )))
+}
+
+fn load_glyphs() -> Result<HashMap<&'static str, &'static Glyph>> {
+    let mut hashmap: HashMap<&'static str, &'static Glyph> = HashMap::new();
+    hashmap.insert("invader_1", load_glyph("invader_1")?);
+    hashmap.insert("invader_2", load_glyph("invader_2")?);
+    hashmap.insert("invader_3", load_glyph("invader_3")?);
+    hashmap.insert("saucer", load_glyph("saucer")?);
+    hashmap.insert("shield", load_glyph("shield")?);
+    hashmap.insert("player", load_glyph("player")?);
+    Ok(hashmap)
+}
+
+fn load_glyph(model_name: &str) -> Result<&'static Glyph> {
+    let glyph: &'static Glyph = Box::leak(Box::new(Glyph::load_from(model_name)?));
+    Ok(glyph)
 }
 
 #[cfg(test)]

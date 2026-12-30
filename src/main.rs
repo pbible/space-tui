@@ -7,8 +7,7 @@ pub mod event;
 pub mod ui;
 pub mod utils;
 
-use std::sync::atomic::AtomicU64;
-use std::sync::{Arc, mpsc};
+use std::sync::mpsc;
 
 use color_eyre::Result;
 use ratatui::DefaultTerminal;
@@ -28,12 +27,11 @@ fn main() -> Result<()> {
 
 fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     let (event_tx, event_rx) = mpsc::channel();
-    let interval_ms = Arc::new(AtomicU64::new(1_000));
     let input_tx = event_tx.clone();
 
     event::spawn_input(input_tx);
 
-    let mut app = App::new(interval_ms)?;
+    let mut app = App::new()?;
 
     while !app.should_quit {
         terminal.draw(|frame| ui::render(frame, &mut app))?;
