@@ -11,12 +11,12 @@ use std::str::FromStr;
 pub struct Glyph {
     width: u8,
     height: u8,
-    animation_frames: Vec<Vec<(f64, f64)>>,
-    current_frame: u8,
+    frames: Vec<Vec<(f64, f64)>>,
+    frame: u8,
 }
 
 #[derive(Clone, Debug, Deserialize)]
-struct GlyphTOML {
+struct GlyphDTO {
     width: u8,
     height: u8,
     data: Vec<Vec<Vec<u8>>>,
@@ -51,8 +51,8 @@ impl Glyph {
         Ok(Glyph {
             width,
             height,
-            animation_frames: animation_frames,
-            current_frame: 0,
+            frames: animation_frames,
+            frame: 0,
         })
     }
 
@@ -62,35 +62,34 @@ impl Glyph {
             "/home/pbible/Projects/space-tui/target/debug/build/models/{}.toml",
             model_name
         );
-        //let path = model_path(filename.as_str())?;
-        // println!("path: {:?}", path);
+        //let path2 = model_path(filename.as_str())?;
+        //println!("path2: {:?}", path2);
+
         let path = PathBuf::from_str(filename.as_str())?;
+        //println!("path: {:?}", path);
 
         let contents = fs::read_to_string(&path)?;
-        let dto: GlyphTOML = toml::from_str(&contents)?;
+        let dto: GlyphDTO = toml::from_str(&contents)?;
 
         Glyph::new(dto.width, dto.height, dto.data.clone())
     }
 
-    pub fn increment_frame(&mut self) {
-        assert!(
-            !self.animation_frames.is_empty(),
-            "frames cannot be empty here"
-        );
-        let max_frames = self.animation_frames.iter().count() - 1;
-        if self.current_frame == max_frames as u8 {
-            self.current_frame = 0;
-        } else {
-            self.current_frame += 1;
+    pub fn get_frames(&self) -> u8 {
+        if self.frames.is_empty() {
+            return 0;
+        }
+        self.frames.iter().count() as u8
+    }
+
+    pub fn set_frame(&mut self, frame: u8) {
+        if frame < self.frames.iter().count() as u8 {
+            self.frame = frame;
         }
     }
 
     pub fn coords(&self, x_offset: u16, y_offset: u16) -> Vec<(f64, f64)> {
-        assert!(
-            !self.animation_frames.is_empty(),
-            "frames cannot be empty here"
-        );
-        let Some(frame) = self.animation_frames.get(self.current_frame as usize) else {
+        assert!(!self.frames.is_empty(), "frames cannot be empty here");
+        let Some(frame) = self.frames.get(self.frame as usize) else {
             panic!("could not retrieve frame for glyph");
         };
         frame
@@ -101,14 +100,14 @@ impl Glyph {
 }
 
 /// Resolves `<exe_dir>/models/<filename>`.
-// fn model_path(filename: &str) -> io::Result<PathBuf> {
-//     let exe = env::current_exe()?;
-//     let exe_dir = exe
-//         .parent()
-//         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "executable has no parent dir"))?;
-//     let path = exe_dir.join("models").join(filename);
-//     Ok(path)
-// }
+fn model_path(filename: &str) -> io::Result<PathBuf> {
+    let exe = env::current_exe()?;
+    let exe_dir = exe
+        .parent()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "executable has no parent dir"))?;
+    let path = exe_dir.join("models").join(filename);
+    Ok(path)
+}
 
 fn dot(cell_x: u16, cell_y: u16, col: u16, row: u16) -> (f64, f64) {
     (
@@ -150,7 +149,7 @@ mod tests {
     }
 
     #[test]
-    fn increment_frame_wraps_around() -> Result<()> {
+    fn set_frame_sets_the_frame() -> Result<()> {
         let data: Vec<Vec<Vec<u8>>> = vec![
             vec![
                 vec![1, 1, 0, 0],
@@ -175,13 +174,10 @@ mod tests {
         let mut glpyh = Glyph::new(2, 1, data)?;
 
         assert_eq!(2, glpyh.coords(0, 0).len(), "data,1 failed");
-        glpyh.increment_frame();
+        glpyh.set_frame(1);
         assert_eq!(4, glpyh.coords(0, 0).len(), "data,2 failed");
-        glpyh.increment_frame();
+        glpyh.set_frame(2);
         assert_eq!(6, glpyh.coords(0, 0).len(), "data,3 failed");
-        glpyh.increment_frame();
-        assert_eq!(2, glpyh.coords(0, 0).len(), "data,1.1 failed");
-        glpyh.increment_frame();
 
         Ok(())
     }

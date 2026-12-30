@@ -17,6 +17,7 @@ pub struct Sprite {
     pos_x: u16,
     pos_y: u16,
     color: Color,
+    frame: u8,
 }
 
 impl Sprite {
@@ -26,6 +27,7 @@ impl Sprite {
             pos_x,
             pos_y,
             color: color,
+            frame: 0,
         }
     }
 
@@ -49,7 +51,17 @@ impl Gamified for Sprite {
     }
 
     fn increment_frame(&mut self) {
-        self.glyph.increment_frame();
+        let glyph_frames = self.glyph.get_frames();
+        if glyph_frames == 1 {
+            return;
+        }
+        let max_frame = glyph_frames - 1;
+        if self.frame == max_frame {
+            self.frame = 0;
+        } else {
+            self.frame += 1;
+        }
+        self.glyph.set_frame(self.frame);
     }
 }
 
