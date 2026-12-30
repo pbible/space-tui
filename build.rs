@@ -4,11 +4,13 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 fn main() {
+    println!("Running build.rs");
     // Intentionally NO `cargo:rerun-if-changed` lines here so Cargo
     // re-runs this script on every build and always syncs `models/`.
 
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let src_dir = manifest_dir.join("models");
+    println!("src_dir: {:?}", src_dir);
 
     if !src_dir.is_dir() {
         return;
@@ -16,12 +18,14 @@ fn main() {
 
     // OUT_DIR is inside target/<profile>/build/<pkg>/out; walk up to target/<profile>/.
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
+    println!("out_dir: {:?}", out_dir);
     let profile_dir = out_dir
         .ancestors()
         .nth(3)
         .expect("unexpected OUT_DIR layout");
 
     let dest_dir = profile_dir.join("models");
+    println!("dest_dir: {:?}", dest_dir);
 
     // Remove previous copy so deleted files in `models/` are not left behind.
     if dest_dir.exists() {

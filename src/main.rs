@@ -37,11 +37,19 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     use crate::assets::glyph::Glyph;
     use crate::assets::sprite::Sprite;
     use ratatui::prelude::Color;
-    let glyph: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_1")?));
+    let glyph_1: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_1")?));
+    let glyph_2: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_2")?));
+    let glyph_3: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_3")?));
+    let glyph_4: &'static Glyph = Box::leak(Box::new(Glyph::load_from("saucer")?));
+    let glyph_5: &'static Glyph = Box::leak(Box::new(Glyph::load_from("player")?));
+    let glyph_6: &'static Glyph = Box::leak(Box::new(Glyph::load_from("shield")?));
     let sprites: Vec<Box<dyn Gamified + '_>> = vec![
-        Box::new(Sprite::new(glyph.clone(), 0, 0, Color::LightGreen)),
-        Box::new(Sprite::new(glyph.clone(), 20, 20, Color::LightGreen)),
-        Box::new(Sprite::new(glyph.clone(), 40, 40, Color::LightGreen)),
+        Box::new(Sprite::new(glyph_1.clone(), 0, 0, Color::LightGreen)),
+        Box::new(Sprite::new(glyph_2.clone(), 0, 20, Color::LightGreen)),
+        Box::new(Sprite::new(glyph_3.clone(), 0, 40, Color::LightGreen)),
+        Box::new(Sprite::new(glyph_4.clone(), 0, 60, Color::LightGreen)),
+        Box::new(Sprite::new(glyph_5.clone(), 0, 80, Color::LightGreen)),
+        Box::new(Sprite::new(glyph_6.clone(), 0, 100, Color::LightGreen)),
     ];
 
     let mut app = App::new(interval_ms, sprites);

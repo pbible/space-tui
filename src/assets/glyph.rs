@@ -5,6 +5,7 @@ use std::env;
 use std::fs;
 use std::io;
 use std::path::PathBuf;
+use std::str::FromStr;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Glyph {
@@ -55,9 +56,15 @@ impl Glyph {
         })
     }
 
+    ///home/pbible/Projects/space-tui/target/debug/build/models/
     pub fn load_from(model_name: &str) -> Result<Glyph> {
-        let filename = format!("{}.toml", model_name);
-        let path = model_path(filename.as_str())?;
+        let filename = format!(
+            "/home/pbible/Projects/space-tui/target/debug/build/models/{}.toml",
+            model_name
+        );
+        //let path = model_path(filename.as_str())?;
+        // println!("path: {:?}", path);
+        let path = PathBuf::from_str(filename.as_str())?;
 
         let contents = fs::read_to_string(&path)?;
         let dto: GlyphTOML = toml::from_str(&contents)?;
@@ -94,14 +101,14 @@ impl Glyph {
 }
 
 /// Resolves `<exe_dir>/models/<filename>`.
-fn model_path(filename: &str) -> io::Result<PathBuf> {
-    let exe = env::current_exe()?;
-    let exe_dir = exe
-        .parent()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "executable has no parent dir"))?;
-    let path = exe_dir.join("models").join(filename);
-    Ok(path)
-}
+// fn model_path(filename: &str) -> io::Result<PathBuf> {
+//     let exe = env::current_exe()?;
+//     let exe_dir = exe
+//         .parent()
+//         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "executable has no parent dir"))?;
+//     let path = exe_dir.join("models").join(filename);
+//     Ok(path)
+// }
 
 fn dot(cell_x: u16, cell_y: u16, col: u16, row: u16) -> (f64, f64) {
     (
