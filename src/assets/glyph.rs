@@ -22,7 +22,7 @@ struct GlyphDTO {
 }
 
 impl Glyph {
-    pub fn new(width: u8, height: u8, data: Vec<Vec<Vec<u8>>>) -> Result<Glyph> {
+    pub fn new(width: u8, height: u8, data: &Vec<Vec<Vec<u8>>>) -> Result<Glyph> {
         assert!(width > 0, "width must be > 0");
         assert!(height > 0, "height must be > 0");
 
@@ -69,7 +69,7 @@ impl Glyph {
         let contents = fs::read_to_string(&path)?;
         let dto: GlyphDTO = toml::from_str(&contents)?;
 
-        Glyph::new(dto.width, dto.height, dto.data.clone())
+        Glyph::new(dto.width, dto.height, &dto.data)
     }
 
     pub fn get_frames(&self) -> u8 {
@@ -132,8 +132,8 @@ mod tests {
         ]];
         dbg!(data.clone());
 
-        let glpyh = Glyph::new(2, 2, data)?;
-        let coords = glpyh.coords(0, 0);
+        let glpyh = Glyph::new(2, 2, &data)?;
+        let coords = glpyh.coords(0, 0, 0);
 
         assert_eq!(16, coords.len());
 
@@ -163,7 +163,7 @@ mod tests {
             ],
         ];
 
-        let glpyh = Glyph::new(2, 1, data)?;
+        let glpyh = Glyph::new(2, 1, &data)?;
 
         assert_eq!(2, glpyh.coords(0, 0, 0).len(), "data,1 failed");
         assert_eq!(4, glpyh.coords(1, 0, 0).len(), "data,2 failed");
