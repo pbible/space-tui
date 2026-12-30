@@ -2,6 +2,7 @@
 
 pub mod app;
 pub mod assets;
+pub mod config;
 pub mod event;
 pub mod ui;
 pub mod utils;
@@ -36,29 +37,30 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     use crate::assets::glyph::Glyph;
     use crate::assets::sprite::Sprite;
     use ratatui::prelude::Color;
-    let glyph: &'static Glyph = Box::leak(Box::new(
-        Glyph::new(2, 2)
-            .frame(vec![
-                vec![1, 1, 1, 1],
-                vec![1, 0, 0, 1],
-                vec![1, 0, 0, 1],
-                vec![1, 0, 0, 1],
-                vec![1, 0, 0, 1],
-                vec![1, 0, 0, 1],
-                vec![1, 0, 0, 1],
-                vec![1, 1, 1, 1],
-            ])
-            .frame(vec![
-                vec![0, 0, 0, 0],
-                vec![0, 1, 1, 0],
-                vec![0, 1, 1, 0],
-                vec![0, 1, 1, 0],
-                vec![0, 1, 1, 0],
-                vec![0, 1, 1, 0],
-                vec![0, 1, 1, 0],
-                vec![0, 0, 0, 0],
-            ]),
-    ));
+    let glyph: &'static Glyph = Box::leak(Box::new(Glyph::load_from()));
+    // let glyph: &'static Glyph = Box::leak(Box::new(
+    //     Glyph::new(2, 2)
+    //         .frame(vec![
+    //             vec![1, 1, 1, 1],
+    //             vec![1, 0, 0, 1],
+    //             vec![1, 0, 0, 1],
+    //             vec![1, 0, 0, 1],
+    //             vec![1, 0, 0, 1],
+    //             vec![1, 0, 0, 1],
+    //             vec![1, 0, 0, 1],
+    //             vec![1, 1, 1, 1],
+    //         ])
+    //         .frame(vec![
+    //             vec![0, 0, 0, 0],
+    //             vec![0, 1, 1, 0],
+    //             vec![0, 1, 1, 0],
+    //             vec![0, 1, 1, 0],
+    //             vec![0, 1, 1, 0],
+    //             vec![0, 1, 1, 0],
+    //             vec![0, 1, 1, 0],
+    //             vec![0, 0, 0, 0],
+    //         ]),
+    // ));
     let sprites: Vec<Box<dyn Gamified + '_>> = vec![
         Box::new(Sprite::new(glyph.clone(), 0, 0, Color::LightGreen)),
         Box::new(Sprite::new(glyph.clone(), 20, 20, Color::LightGreen)),

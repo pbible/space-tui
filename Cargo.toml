@@ -6,6 +6,8 @@ edition = "2024"
 [dependencies]
 color-eyre = "0.6.5"
 ratatui = "0.30.2"
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
 
 [lints.rust]
 unsafe_code = "forbid"

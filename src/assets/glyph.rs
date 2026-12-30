@@ -1,4 +1,5 @@
 //! A glyph describes how an entity is drawn on the screen.
+use serde::Deserialize;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Glyph {
@@ -7,6 +8,15 @@ pub struct Glyph {
     animation_frames: Vec<Vec<(f64, f64)>>,
     current_frame: u8,
 }
+
+#[derive(Clone, Debug, Deserialize)]
+struct GlyphTOML {
+    width: u8,
+    height: u8,
+    data: Vec<Vec<Vec<u8>>>,
+}
+
+const EMBEDDED_MODEL: &str = include_str!("./models/invader_1.toml");
 
 impl Glyph {
     pub fn new(width: u8, height: u8) -> Glyph {
@@ -17,6 +27,38 @@ impl Glyph {
             width,
             height,
             animation_frames: vec![],
+            current_frame: 0,
+        }
+    }
+
+    pub fn load_from() -> Glyph {
+        let dto = load_embedded_config().unwrap();
+
+        let mut animation_frames: Vec<Vec<(f64, f64)>> = vec![];
+        for frame_data in dto.data.iter() {
+            let frame = frame_data
+                .iter()
+                .rev()
+                .flatten()
+                .enumerate()
+                .filter(|(_, v)| **v > 0)
+                .map(|(i, _)| {
+                    let (x, y) = dot(
+                        (i as u16 / 2) % dto.width as u16,
+                        i as u16 / (dto.width * 8) as u16,
+                        i as u16 % 2,
+                        (i as u16 / (dto.width * 2) as u16) % 4,
+                    );
+                    (x, y)
+                })
+                .collect();
+            animation_frames.push(frame);
+        }
+
+        Glyph {
+            width: dto.width,
+            height: dto.height,
+            animation_frames: animation_frames,
             current_frame: 0,
         }
     }
@@ -33,6 +75,7 @@ impl Glyph {
 
         let frame = data
             .iter()
+            .rev()
             .flatten()
             .enumerate()
             .filter(|(_, v)| **v > 0)
@@ -79,6 +122,10 @@ impl Glyph {
     }
 }
 
+fn load_embedded_config() -> Result<GlyphTOML, toml::de::Error> {
+    toml::from_str(EMBEDDED_MODEL)
+}
+
 fn dot(cell_x: u16, cell_y: u16, col: u16, row: u16) -> (f64, f64) {
     (
         f64::from(cell_x * 2 + col) + 0.5,
@@ -89,6 +136,15 @@ fn dot(cell_x: u16, cell_y: u16, col: u16, row: u16) -> (f64, f64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn load_from_returns_valid() {
+        let glyph = Glyph::load_from();
+
+        assert_eq!(2, glyph.width);
+        assert_eq!(2, glyph.height);
+        assert_eq!(2, glyph.animation_frames.iter().len());
+    }
 
     #[test]
     fn coords_returns_correct_count() {
