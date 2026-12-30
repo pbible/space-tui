@@ -43,6 +43,7 @@ fn render_canvas(frame: &mut Frame, app: &mut App) {
 
 #[cfg(test)]
 mod tests {
+    use color_eyre::Result;
     use std::sync::Arc;
     use std::sync::atomic::AtomicU64;
 
@@ -54,18 +55,9 @@ mod tests {
     use crate::assets::glyph::Glyph;
     use crate::assets::sprite::{Gamified, Sprite};
 
-    fn app() -> App {
+    fn app() -> Result<App> {
         let interval_ms = Arc::new(AtomicU64::new(1_000));
-        let glyph: &'static Glyph = Box::leak(Box::new(Glyph::new(1, 1).frame(vec![
-            vec![1, 0, 0, 1],
-            vec![0, 1, 1, 0],
-            vec![0, 1, 1, 0],
-            vec![1, 0, 0, 1],
-            vec![1, 0, 0, 1],
-            vec![0, 1, 1, 0],
-            vec![0, 1, 1, 0],
-            vec![1, 0, 0, 1],
-        ])));
+        let glyph: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_1")?));
         let sprites: Vec<Box<dyn Gamified + '_>> = vec![
             Box::new(Sprite::new(glyph.clone(), 0, 0, Color::LightGreen)),
             Box::new(Sprite::new(glyph.clone(), 4, 2, Color::LightGreen)),
@@ -73,7 +65,7 @@ mod tests {
         ];
         let app = App::new(interval_ms, sprites);
         //app.handle_event(Event::Key('q'));
-        app
+        Ok(app)
     }
 
     // Render 'app' on a 'width' x 'height' terminal and return all text.
@@ -90,18 +82,20 @@ mod tests {
     }
 
     #[test]
-    fn overview_shows_header() {
-        let mut app = app();
+    fn overview_shows_header() -> Result<()> {
+        let mut app = app()?;
         let text = draw(&mut app, 100, 30);
         for expected in ["Space-TUI"] {
             assert!(text.contains(expected), "missing {expected:?} in:\n{text}");
         }
+        Ok(())
     }
 
     #[test]
-    fn small_terminal_shows_message_instead_of_panicking() {
-        let mut app = app();
+    fn small_terminal_shows_message_instead_of_panicking() -> Result<()> {
+        let mut app = app()?;
         let text = draw(&mut app, 40, 10);
         assert!(text.contains("Terminal too small"), "{text}");
+        Ok(())
     }
 }

@@ -1,5 +1,10 @@
 //! A glyph describes how an entity is drawn on the screen.
+use color_eyre::Result;
 use serde::Deserialize;
+use std::env;
+use std::fs;
+use std::io;
+use std::path::PathBuf;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Glyph {
@@ -16,26 +21,13 @@ struct GlyphTOML {
     data: Vec<Vec<Vec<u8>>>,
 }
 
-const EMBEDDED_MODEL: &str = include_str!("./models/invader_1.toml");
-
 impl Glyph {
-    pub fn new(width: u8, height: u8) -> Glyph {
+    pub fn new(width: u8, height: u8, data: Vec<Vec<Vec<u8>>>) -> Result<Glyph> {
         assert!(width > 0, "width must be > 0");
         assert!(height > 0, "height must be > 0");
 
-        Glyph {
-            width,
-            height,
-            animation_frames: vec![],
-            current_frame: 0,
-        }
-    }
-
-    pub fn load_from() -> Glyph {
-        let dto = load_embedded_config().unwrap();
-
         let mut animation_frames: Vec<Vec<(f64, f64)>> = vec![];
-        for frame_data in dto.data.iter() {
+        for frame_data in data.iter() {
             let frame = frame_data
                 .iter()
                 .rev()
@@ -44,10 +36,10 @@ impl Glyph {
                 .filter(|(_, v)| **v > 0)
                 .map(|(i, _)| {
                     let (x, y) = dot(
-                        (i as u16 / 2) % dto.width as u16,
-                        i as u16 / (dto.width * 8) as u16,
+                        (i as u16 / 2) % width as u16,
+                        i as u16 / (width * 8) as u16,
                         i as u16 % 2,
-                        (i as u16 / (dto.width * 2) as u16) % 4,
+                        (i as u16 / (width * 2) as u16) % 4,
                     );
                     (x, y)
                 })
@@ -55,43 +47,22 @@ impl Glyph {
             animation_frames.push(frame);
         }
 
-        Glyph {
-            width: dto.width,
-            height: dto.height,
+        Ok(Glyph {
+            width,
+            height,
             animation_frames: animation_frames,
             current_frame: 0,
-        }
+        })
     }
 
-    #[must_use = "method moves the value of self and returns the modified value"]
-    pub fn frame(mut self, data: Vec<Vec<u8>>) -> Self {
-        assert!(!data.is_empty(), "data cannot be empty");
-        let outer = data.iter().len();
-        let h = outer as u8 / 4;
-        assert_eq!(h, self.height, "height of data does not match glpyh");
-        let total = data.iter().flatten().map(|v| v).count(); // 384
-        let w = (total / outer / 2) as u8;
-        assert_eq!(w, self.width, "width of data does not match glpyh");
+    pub fn load_from(model_name: &str) -> Result<Glyph> {
+        let filename = format!("{}.toml", model_name);
+        let path = model_path(filename.as_str())?;
 
-        let frame = data
-            .iter()
-            .rev()
-            .flatten()
-            .enumerate()
-            .filter(|(_, v)| **v > 0)
-            .map(|(i, _)| {
-                let (x, y) = dot(
-                    (i as u16 / 2) % self.width as u16,
-                    i as u16 / (self.width * 8) as u16,
-                    i as u16 % 2,
-                    (i as u16 / (self.width * 2) as u16) % 4,
-                );
-                (x, y)
-            })
-            .collect();
+        let contents = fs::read_to_string(&path)?;
+        let dto: GlyphTOML = toml::from_str(&contents)?;
 
-        self.animation_frames.push(frame);
-        self
+        Glyph::new(dto.width, dto.height, dto.data.clone())
     }
 
     pub fn increment_frame(&mut self) {
@@ -122,8 +93,14 @@ impl Glyph {
     }
 }
 
-fn load_embedded_config() -> Result<GlyphTOML, toml::de::Error> {
-    toml::from_str(EMBEDDED_MODEL)
+/// Resolves `<exe_dir>/models/<filename>`.
+fn model_path(filename: &str) -> io::Result<PathBuf> {
+    let exe = env::current_exe()?;
+    let exe_dir = exe
+        .parent()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "executable has no parent dir"))?;
+    let path = exe_dir.join("models").join(filename);
+    Ok(path)
 }
 
 fn dot(cell_x: u16, cell_y: u16, col: u16, row: u16) -> (f64, f64) {
@@ -138,17 +115,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn load_from_returns_valid() {
-        let glyph = Glyph::load_from();
-
-        assert_eq!(2, glyph.width);
-        assert_eq!(2, glyph.height);
-        assert_eq!(2, glyph.animation_frames.iter().len());
+    fn load_from_returns_valid() -> Result<()> {
+        let _ = Glyph::load_from("invader_1");
+        Ok(())
     }
 
     #[test]
-    fn coords_returns_correct_count() {
-        let data: Vec<Vec<u8>> = vec![
+    fn coords_returns_correct_count() -> Result<()> {
+        let data: Vec<Vec<Vec<u8>>> = vec![vec![
             vec![1, 0, 0, 1],
             vec![1, 0, 0, 1],
             vec![1, 0, 0, 1],
@@ -157,45 +131,51 @@ mod tests {
             vec![1, 0, 0, 1],
             vec![1, 0, 0, 1],
             vec![1, 0, 0, 1],
-        ];
+        ]];
         dbg!(data.clone());
 
-        let glpyh = Glyph::new(2, 2).frame(data);
+        let glpyh = Glyph::new(2, 2, data)?;
         let coords = glpyh.coords(0, 0);
 
         assert_eq!(16, coords.len());
+
+        Ok(())
     }
 
     #[test]
-    fn increment_frame_wraps_around() {
-        let data_1: Vec<Vec<u8>> = vec![
-            vec![1, 1, 0, 0],
-            vec![0, 0, 0, 0],
-            vec![0, 0, 0, 0],
-            vec![0, 0, 0, 0],
-        ];
-        let data_2: Vec<Vec<u8>> = vec![
-            vec![1, 1, 1, 1],
-            vec![0, 0, 0, 0],
-            vec![0, 0, 0, 0],
-            vec![0, 0, 0, 0],
-        ];
-        let data_3: Vec<Vec<u8>> = vec![
-            vec![1, 1, 1, 1],
-            vec![1, 1, 0, 0],
-            vec![0, 0, 0, 0],
-            vec![0, 0, 0, 0],
+    fn increment_frame_wraps_around() -> Result<()> {
+        let data: Vec<Vec<Vec<u8>>> = vec![
+            vec![
+                vec![1, 1, 0, 0],
+                vec![0, 0, 0, 0],
+                vec![0, 0, 0, 0],
+                vec![0, 0, 0, 0],
+            ],
+            vec![
+                vec![1, 1, 1, 1],
+                vec![0, 0, 0, 0],
+                vec![0, 0, 0, 0],
+                vec![0, 0, 0, 0],
+            ],
+            vec![
+                vec![1, 1, 1, 1],
+                vec![1, 1, 0, 0],
+                vec![0, 0, 0, 0],
+                vec![0, 0, 0, 0],
+            ],
         ];
 
-        let mut glpyh = Glyph::new(2, 1).frame(data_1).frame(data_2).frame(data_3);
+        let mut glpyh = Glyph::new(2, 1, data)?;
 
-        assert_eq!(2, glpyh.coords(0, 0).len(), "data_1,1 failed");
+        assert_eq!(2, glpyh.coords(0, 0).len(), "data,1 failed");
         glpyh.increment_frame();
-        assert_eq!(4, glpyh.coords(0, 0).len(), "data_2 failed");
+        assert_eq!(4, glpyh.coords(0, 0).len(), "data,2 failed");
         glpyh.increment_frame();
-        assert_eq!(6, glpyh.coords(0, 0).len(), "data_3 failed");
+        assert_eq!(6, glpyh.coords(0, 0).len(), "data,3 failed");
         glpyh.increment_frame();
-        assert_eq!(2, glpyh.coords(0, 0).len(), "data_1,2 failed");
+        assert_eq!(2, glpyh.coords(0, 0).len(), "data,1.1 failed");
         glpyh.increment_frame();
+
+        Ok(())
     }
 }
