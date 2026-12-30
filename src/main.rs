@@ -14,7 +14,6 @@ use color_eyre::Result;
 use ratatui::DefaultTerminal;
 
 use crate::app::App;
-use crate::assets::sprite::Gamified;
 
 fn main() -> Result<()> {
     color_eyre::install()?;
@@ -34,37 +33,7 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
 
     event::spawn_input(input_tx);
 
-    use crate::assets::glyph::Glyph;
-    use crate::assets::sprite::Sprite;
-    use ratatui::prelude::Color;
-    let glyph_1: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_1")?));
-    let glyph_2: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_2")?));
-    let glyph_3: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_3")?));
-    let glyph_4: &'static Glyph = Box::leak(Box::new(Glyph::load_from("saucer")?));
-    let glyph_5: &'static Glyph = Box::leak(Box::new(Glyph::load_from("player")?));
-    let glyph_6: &'static Glyph = Box::leak(Box::new(Glyph::load_from("shield")?));
-    let sprites: Vec<Box<dyn Gamified + '_>> = vec![
-        Box::new(Sprite::new(&glyph_1, 0, 0, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_2, 0, 20, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_3, 0, 40, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_4, 0, 60, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_5, 0, 80, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_6, 0, 100, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_1, 20, 0, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_2, 20, 20, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_3, 20, 40, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_4, 20, 60, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_5, 20, 80, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_6, 20, 100, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_1, 40, 0, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_2, 40, 20, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_3, 40, 40, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_4, 40, 60, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_5, 40, 80, Color::LightGreen)),
-        Box::new(Sprite::new(&glyph_6, 40, 100, Color::LightGreen)),
-    ];
-
-    let mut app = App::new(interval_ms, sprites);
+    let mut app = App::new(interval_ms)?;
 
     while !app.should_quit {
         terminal.draw(|frame| ui::render(frame, &mut app))?;
