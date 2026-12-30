@@ -56,7 +56,7 @@ mod tests {
 
     fn app() -> App {
         let interval_ms = Arc::new(AtomicU64::new(1_000));
-        let glyph: &'static Glyph = Box::leak(Box::new(Glyph::new(vec![
+        let glyph: &'static Glyph = Box::leak(Box::new(Glyph::new(1, 1).frame(vec![
             vec![1, 0, 0, 1],
             vec![0, 1, 1, 0],
             vec![0, 1, 1, 0],

@@ -4,35 +4,34 @@
 pub struct Glyph {
     width: u8,
     height: u8,
-    data: Vec<Vec<u8>>,
-}
-
-impl<'a> IntoIterator for &'a Glyph {
-    type Item = &'a Vec<u8>;
-    type IntoIter = std::slice::Iter<'a, Vec<u8>>;
-
-    fn into_iter(self) -> Self::IntoIter {
-        self.data.iter()
-    }
+    animation_frames: Vec<Vec<(f64, f64)>>,
+    current_frame: u8,
 }
 
 impl Glyph {
-    pub fn new(data: Vec<Vec<u8>>) -> Glyph {
-        assert!(!data.is_empty());
-        let outer = data.iter().len(); // 24
-        let height = outer as u8 / 4; // 24 / 4 = 6
-        let total = data.iter().flatten().map(|v| v).count(); // 384
-        let width = (total / outer / 2) as u8;
+    pub fn new(width: u8, height: u8) -> Glyph {
+        assert!(width > 0, "width must be > 0");
+        assert!(height > 0, "height must be > 0");
 
         Glyph {
             width,
             height,
-            data,
+            animation_frames: vec![],
+            current_frame: 0,
         }
     }
 
-    pub fn coords(&self, x_offset: u16, y_offset: u16) -> Vec<(f64, f64)> {
-        self.data
+    #[must_use = "method moves the value of self and returns the modified value"]
+    pub fn frame(mut self, data: Vec<Vec<u8>>) -> Self {
+        assert!(!data.is_empty(), "data cannot be empty");
+        let outer = data.iter().len();
+        let h = outer as u8 / 4;
+        assert_eq!(h, self.height, "height of data does not match glpyh");
+        let total = data.iter().flatten().map(|v| v).count(); // 384
+        let w = (total / outer / 2) as u8;
+        assert_eq!(w, self.width, "width of data does not match glpyh");
+
+        let frame = data
             .iter()
             .flatten()
             .enumerate()
@@ -44,8 +43,38 @@ impl Glyph {
                     i as u16 % 2,
                     (i as u16 / (self.width * 2) as u16) % 4,
                 );
-                (x + x_offset as f64, y + y_offset as f64)
+                (x, y)
             })
+            .collect();
+
+        self.animation_frames.push(frame);
+        self
+    }
+
+    pub fn increment_frame(&mut self) {
+        assert!(
+            !self.animation_frames.is_empty(),
+            "frames cannot be empty here"
+        );
+        let max_frames = self.animation_frames.iter().count() - 1;
+        if self.current_frame == max_frames as u8 {
+            self.current_frame = 0;
+        } else {
+            self.current_frame += 1;
+        }
+    }
+
+    pub fn coords(&self, x_offset: u16, y_offset: u16) -> Vec<(f64, f64)> {
+        assert!(
+            !self.animation_frames.is_empty(),
+            "frames cannot be empty here"
+        );
+        let Some(frame) = self.animation_frames.get(self.current_frame as usize) else {
+            panic!("could not retrieve frame for glyph");
+        };
+        frame
+            .iter()
+            .map(|(x, y)| (x + x_offset as f64, y + y_offset as f64))
             .collect()
     }
 }
@@ -75,11 +104,42 @@ mod tests {
         ];
         dbg!(data.clone());
 
-        let glpyh = Glyph::new(data);
+        let glpyh = Glyph::new(2, 2).frame(data);
         let coords = glpyh.coords(0, 0);
 
         assert_eq!(16, coords.len());
+    }
 
-        dbg!(coords);
+    #[test]
+    fn increment_frame_wraps_around() {
+        let data_1: Vec<Vec<u8>> = vec![
+            vec![1, 1, 0, 0],
+            vec![0, 0, 0, 0],
+            vec![0, 0, 0, 0],
+            vec![0, 0, 0, 0],
+        ];
+        let data_2: Vec<Vec<u8>> = vec![
+            vec![1, 1, 1, 1],
+            vec![0, 0, 0, 0],
+            vec![0, 0, 0, 0],
+            vec![0, 0, 0, 0],
+        ];
+        let data_3: Vec<Vec<u8>> = vec![
+            vec![1, 1, 1, 1],
+            vec![1, 1, 0, 0],
+            vec![0, 0, 0, 0],
+            vec![0, 0, 0, 0],
+        ];
+
+        let mut glpyh = Glyph::new(2, 1).frame(data_1).frame(data_2).frame(data_3);
+
+        assert_eq!(2, glpyh.coords(0, 0).len(), "data_1,1 failed");
+        glpyh.increment_frame();
+        assert_eq!(4, glpyh.coords(0, 0).len(), "data_2 failed");
+        glpyh.increment_frame();
+        assert_eq!(6, glpyh.coords(0, 0).len(), "data_3 failed");
+        glpyh.increment_frame();
+        assert_eq!(2, glpyh.coords(0, 0).len(), "data_1,2 failed");
+        glpyh.increment_frame();
     }
 }

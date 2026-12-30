@@ -8,6 +8,7 @@ pub trait Gamified: Shape {
     fn set_color(&mut self, color: Color);
     fn get_position(&mut self) -> (u16, u16);
     fn move_relative(&mut self, x: u16, y: u16);
+    fn increment_frame(&mut self);
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -45,6 +46,10 @@ impl Gamified for Sprite {
     fn move_relative(&mut self, x: u16, y: u16) {
         self.pos_x = x;
         self.pos_y = y;
+    }
+
+    fn increment_frame(&mut self) {
+        self.glyph.increment_frame();
     }
 }
 

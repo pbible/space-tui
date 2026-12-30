@@ -52,8 +52,9 @@ impl App {
             };
             sprite.set_color(color);
 
-            let (x, y) = sprite.get_position();
+            sprite.increment_frame();
 
+            let (x, y) = sprite.get_position();
             sprite.move_relative(x + 1, y + 1);
         }
     }
