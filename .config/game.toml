@@ -1,2 +1,9 @@
-
-# sprites: "name", x, y, color(rgb)
+glyphs = ["invader_1", "invader_2", "invader_3", "saucer", "shield", "player"]
+sprites = [[
+    ["invader_1", 0, 0],
+    ["invader_2", 0, 20],
+    ["invader_3", 0, 40],
+    ["saucer", 0, 60],
+    ["shield", 0, 80],
+    ["player", 0, 100],
+]]

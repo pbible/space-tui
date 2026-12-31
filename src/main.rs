@@ -31,19 +31,19 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
 
     event::spawn_input(input_tx);
 
-    let mut app = Game::new()?;
+    let mut game = Game::new()?;
 
-    while !app.should_quit {
-        terminal.draw(|frame| ui::render(frame, &mut app))?;
+    while !game.should_quit {
+        terminal.draw(|frame| ui::render(frame, &mut game))?;
 
         // Block for one event, then drain whatever else is queue so a burst
         // or input costs one redraw, not one per event.
         let Ok(first) = event_rx.recv() else {
             break;
         };
-        app.handle_event(first);
+        game.handle_event(first);
         while let Ok(next) = event_rx.try_recv() {
-            app.handle_event(next);
+            game.handle_event(next);
         }
     }
     Ok(())

@@ -1,8 +1,14 @@
 //! Game state and the 'update' half of the event loop.
 
-use std::collections::HashMap;
+use color_eyre::{Report, Result};
 
-use color_eyre::Result;
+use serde::Deserialize;
+use std::collections::HashMap;
+use std::env;
+use std::fs;
+use std::io;
+use std::path::PathBuf;
+use std::str::FromStr;
 
 use crate::assets::glyph::Glyph;
 use crate::assets::sprite::Gamified;
@@ -13,15 +19,38 @@ use ratatui::prelude::Color;
 
 pub struct Game {
     pub should_quit: bool,
+    pub glyphs: HashMap<&'static str, &'static Glyph>,
     pub sprites: Vec<Box<dyn Gamified>>,
     pub ticks: u64,
 }
 
+#[derive(Clone, Debug, Deserialize)]
+pub struct GameDTO {
+    glyphs: Vec<String>,
+    sprites: Vec<Vec<(String, u16, u16)>>,
+}
+
 impl Game {
-    pub fn new() -> Result<Self> {
+    pub fn new() -> Result<Game> {
+        let filename = "/home/pbible/Projects/space-tui/target/debug/build/.config/game.toml";
+        // println!("model_name: {:?}", model_name);
+        // let path = model_path(format!("{}.toml", model_name).as_str())?;
+        // println!("path: {:?}", path);
+        // assert!(fs::exists(path.clone())?);
+
+        let path = PathBuf::from_str(filename)?;
+        //println!("path: {:?}", path);
+
+        let contents = fs::read_to_string(&path)?;
+        let dto: GameDTO = toml::from_str(&contents)?;
+
+        let glyphs = load_glyphs(dto.glyphs)?;
+        let sprites = load_sprites(&glyphs, dto.sprites)?;
+
         Ok(Self {
             should_quit: false,
-            sprites: generate_sprites()?,
+            glyphs,
+            sprites,
             ticks: 0,
         })
     }
@@ -61,20 +90,20 @@ impl Game {
     }
 }
 
-fn generate_sprites() -> Result<Vec<Box<dyn Gamified>>> {
-    let hashmap = load_glyphs()?;
-    let sprites: Vec<Box<dyn Gamified + '_>> = vec![
-        generate_sprite(&hashmap, "invader_1", 0, 0, Color::Cyan)?,
-        generate_sprite(&hashmap, "invader_2", 0, 20, Color::Cyan)?,
-        generate_sprite(&hashmap, "invader_3", 0, 40, Color::Cyan)?,
-        generate_sprite(&hashmap, "saucer", 0, 60, Color::Cyan)?,
-        generate_sprite(&hashmap, "shield", 0, 80, Color::Cyan)?,
-        generate_sprite(&hashmap, "player", 0, 100, Color::Cyan)?,
-    ];
+fn load_sprites<'a>(
+    hashmap: &HashMap<&'static str, &'static Glyph>,
+    data: Vec<Vec<(String, u16, u16)>>,
+) -> Result<Vec<Box<dyn Gamified>>> {
+    let sprites: Result<Vec<Box<dyn Gamified + '_>>, _> = data
+        .iter()
+        .flatten()
+        .map(|(g, x, y)| load_sprite(&hashmap, g, *x, *y, Color::Gray))
+        .collect();
+    let sprites = sprites?;
     Ok(sprites)
 }
 
-fn generate_sprite<'a>(
+fn load_sprite<'a>(
     hashmap: &HashMap<&'static str, &'static Glyph>,
     model_name: &str,
     pos_x: u16,
@@ -89,7 +118,7 @@ fn generate_sprite<'a>(
     )))
 }
 
-fn load_glyphs() -> Result<HashMap<&'static str, &'static Glyph>> {
+fn load_glyphs<'a>(data: Vec<String>) -> Result<HashMap<&'a str, &'a Glyph>> {
     let mut hashmap: HashMap<&'static str, &'static Glyph> = HashMap::new();
     hashmap.insert("invader_1", load_glyph("invader_1")?);
     hashmap.insert("invader_2", load_glyph("invader_2")?);
@@ -98,6 +127,15 @@ fn load_glyphs() -> Result<HashMap<&'static str, &'static Glyph>> {
     hashmap.insert("shield", load_glyph("shield")?);
     hashmap.insert("player", load_glyph("player")?);
     Ok(hashmap)
+
+    // let hashmap = data
+    //     .iter()
+    //     .map(|g| {
+    //         let glyph = load_glyph(g);
+    //         (g.as_str(), glyph.unwrap())
+    //     })
+    //     .collect();
+    // Ok(hashmap)
 }
 
 fn load_glyph(model_name: &str) -> Result<&'static Glyph> {
