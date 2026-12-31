@@ -9,7 +9,7 @@ fn main() {
     // re-runs this script on every build and always syncs `models/`.
 
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
-    let src_dir = manifest_dir.join("models");
+    let src_dir = manifest_dir.join(".config");
     println!("src_dir: {:?}", src_dir);
 
     if !src_dir.is_dir() {
@@ -24,15 +24,15 @@ fn main() {
         .nth(3)
         .expect("unexpected OUT_DIR layout");
 
-    let dest_dir = profile_dir.join("models");
+    let dest_dir = profile_dir.join(".config");
     println!("dest_dir: {:?}", dest_dir);
 
     // Remove previous copy so deleted files in `models/` are not left behind.
     if dest_dir.exists() {
-        fs::remove_dir_all(&dest_dir).expect("failed to clear existing models directory");
+        fs::remove_dir_all(&dest_dir).expect("failed to clear existing .config directory");
     }
 
-    copy_dir_all(&src_dir, &dest_dir).expect("failed to copy models directory");
+    copy_dir_all(&src_dir, &dest_dir).expect("failed to copy .config directory");
 }
 
 fn copy_dir_all(src: &Path, dst: &Path) -> io::Result<()> {

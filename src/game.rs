@@ -1,4 +1,4 @@
-//! Application state and the 'update' half of the event loop.
+//! Game state and the 'update' half of the event loop.
 
 use std::collections::HashMap;
 
@@ -11,13 +11,13 @@ use crate::event::Event;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::prelude::Color;
 
-pub struct App {
+pub struct Game {
     pub should_quit: bool,
     pub sprites: Vec<Box<dyn Gamified>>,
     pub ticks: u64,
 }
 
-impl App {
+impl Game {
     pub fn new() -> Result<Self> {
         Ok(Self {
             should_quit: false,
@@ -56,7 +56,7 @@ impl App {
             sprite.increment_frame();
 
             let (x, y) = sprite.get_position();
-            sprite.move_relative(x + 1, y + 1);
+            sprite.move_relative(x + 1, y);
         }
     }
 }

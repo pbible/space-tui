@@ -5,7 +5,7 @@
 use ratatui::prelude::*;
 use ratatui::widgets::{Block, Paragraph};
 //
-use crate::app::App;
+use crate::game::Game;
 use crate::utils::backdrop::Backdrop;
 use crate::utils::dynshape::DynShape;
 
@@ -13,7 +13,7 @@ use crate::utils::dynshape::DynShape;
 pub const MIN_WIDTH: u16 = 80;
 pub const MIN_HEIGHT: u16 = 24;
 
-pub fn render(frame: &mut Frame, app: &mut App) {
+pub fn render(frame: &mut Frame, app: &mut Game) {
     let area = frame.area();
     if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
         let message = format!(
@@ -27,7 +27,7 @@ pub fn render(frame: &mut Frame, app: &mut App) {
     render_canvas(frame, app);
 }
 
-fn render_canvas(frame: &mut Frame, app: &mut App) {
+fn render_canvas(frame: &mut Frame, app: &mut Game) {
     let area = frame.area();
     let block = Block::bordered().title(format!("Space-TUI (CTRL+Q to quit)[{}]", app.ticks));
     let backdrop = Backdrop::new(area);
@@ -55,7 +55,7 @@ mod tests {
     use crate::assets::glyph::Glyph;
     use crate::assets::sprite::{Gamified, Sprite};
 
-    fn app() -> Result<App> {
+    fn app() -> Result<Game> {
         let interval_ms = Arc::new(AtomicU64::new(1_000));
         let glyph: &'static Glyph = Box::leak(Box::new(Glyph::load_from("invader_1")?));
         let sprites: Vec<Box<dyn Gamified + '_>> = vec![
@@ -63,13 +63,13 @@ mod tests {
             Box::new(Sprite::new(&glyph, 4, 2, Color::LightGreen)),
             Box::new(Sprite::new(&glyph, 8, 4, Color::LightGreen)),
         ];
-        let app = App::new(interval_ms, sprites);
+        let app = Game::new(interval_ms, sprites);
         //app.handle_event(Event::Key('q'));
         Ok(app)
     }
 
     // Render 'app' on a 'width' x 'height' terminal and return all text.
-    fn draw(app: &mut App, width: u16, height: u16) -> String {
+    fn draw(app: &mut Game, width: u16, height: u16) -> String {
         let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
         terminal.draw(|f| render(f, app)).unwrap();
         let buffer = terminal.backend().buffer();

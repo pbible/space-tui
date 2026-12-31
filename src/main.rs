@@ -1,9 +1,9 @@
 //! Space-TUI: a space game built with Ratatui.
 
-pub mod app;
 pub mod assets;
 pub mod config;
 pub mod event;
+pub mod game;
 pub mod ui;
 pub mod utils;
 
@@ -12,7 +12,7 @@ use std::sync::mpsc;
 use color_eyre::Result;
 use ratatui::DefaultTerminal;
 
-use crate::app::App;
+use crate::game::Game;
 
 fn main() -> Result<()> {
     color_eyre::install()?;
@@ -31,7 +31,7 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
 
     event::spawn_input(input_tx);
 
-    let mut app = App::new()?;
+    let mut app = Game::new()?;
 
     while !app.should_quit {
         terminal.draw(|frame| ui::render(frame, &mut app))?;

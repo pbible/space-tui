@@ -54,10 +54,10 @@ impl Glyph {
         })
     }
 
-    ///home/pbible/Projects/space-tui/target/debug/build/models/
+    ///home/pbible/Projects/space-tui/target/debug/build/.config/
     pub fn load_from(model_name: &str) -> Result<Glyph> {
         let filename = format!(
-            "/home/pbible/Projects/space-tui/target/debug/build/models/{}.toml",
+            "/home/pbible/Projects/space-tui/target/debug/build/.config/{}.toml",
             model_name
         );
         // println!("model_name: {:?}", model_name);
