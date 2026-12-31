@@ -32,7 +32,7 @@ impl<'a> Sprite<'a> {
     }
 
     pub fn coords(&self) -> Vec<(f64, f64)> {
-        self.glyph.coords(self.frame, self.pos_y, self.pos_x)
+        self.glyph.coords(self.frame, self.pos_x, self.pos_y)
     }
 }
 
